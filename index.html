@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Condicionales: Siempre que & Cía</title>
+    <style>
+        :root {
+            /* PALETA "CONDITIONAL WARNING" (Alerta Visual para el Subjuntivo) */
+            --primary-color: #6200EA; /* Morado Profundo */
+            --primary-light: #B388FF;
+            --secondary-color: #FF6D00; /* Naranja Alerta para los conectores */
+            --accent-color: #00E5FF; /* Cyan */
+            --dark-color: #311B92;
+            --green: #00C853;
+            --red: #D50000;
+            --bg-color: #F4F7FB;
+            --text-color: #2C3E50;
+            --card-bg: #ffffff;
+            --shadow: 0 12px 35px rgba(98, 0, 234, 0.15);
+            --radius: 24px;
+            --font-main: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --text-color: #F5F7FA;
+            --card-bg: #1E1E24;
+            --primary-color: #7C4DFF;
+            --secondary-color: #FF9100;
+            --shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        body { font-family: var(--font-main); background-color: var(--bg-color); color: var(--text-color); margin: 0; padding-bottom: 80px; }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--dark-color), var(--primary-color));
+            color: white; padding: 3.5rem 1rem; text-align: center; position: relative;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.2); border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; overflow: hidden;
+        }
+        header::before { content: "⚠️"; position: absolute; top: 10%; left: 8%; font-size: 6rem; opacity: 0.15; transform: rotate(-15deg); }
+        header::after { content: "⚖️"; position: absolute; bottom: 10%; right: 8%; font-size: 6rem; opacity: 0.15; transform: rotate(15deg); }
+        h1 { margin: 0; font-size: 2.8rem; font-weight: 900; letter-spacing: -1px; text-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .subtitle { opacity: 0.95; margin-top: 10px; font-size: 1.3rem; font-weight: 400; }
+        
+        .header-buttons { position: absolute; top: 1.5rem; right: 1.5rem; display: flex; gap: 10px; z-index: 10; }
+        .header-btn {
+            background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); color: white;
+            padding: 0.7rem 1.4rem; border-radius: 30px; cursor: pointer; backdrop-filter: blur(10px);
+            font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;
+        }
+        .header-btn:hover { background: white; color: var(--primary-color); transform: translateY(-3px); }
+
+        /* TABS */
+        .container { max-width: 1100px; margin: -40px auto 0; padding: 0 20px; position: relative; z-index: 10; }
+        .tabs { 
+            display: flex; overflow-x: auto; background: var(--card-bg); 
+            border-radius: 35px; box-shadow: var(--shadow); margin-bottom: 35px; 
+            padding: 10px; gap: 10px; justify-content: space-between;
+        }
+        .tab-btn {
+            flex: 1; padding: 18px 10px; border: none; background: transparent; cursor: pointer;
+            font-weight: 800; color: var(--text-color); min-width: 140px;
+            border-radius: 25px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px;
+            text-align: center; white-space: nowrap;
+        }
+        .tab-btn:hover { background: rgba(98, 0, 234, 0.05); transform: translateY(-2px); }
+        .tab-btn.active { background: linear-gradient(135deg, var(--primary-color), var(--dark-color)); color: white; box-shadow: 0 8px 20px rgba(98, 0, 234, 0.3); }
+
+        /* CONTENT */
+        .tab-content { display: none; animation: fadeUp 0.5s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card-bg); padding: 40px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 35px; border: 1px solid rgba(0,0,0,0.03); }
+        .card h2 { margin-top: 0; color: var(--primary-color); border-bottom: 4px solid rgba(98, 0, 234, 0.1); padding-bottom: 20px; font-size: 2.2rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        
+        /* ELEMENTOS VISUALES */
+        .big-badge { background: linear-gradient(135deg, var(--secondary-color), #FF3D00); color: white; padding: 20px 40px; border-radius: 20px; font-size: 2.2rem; font-weight: 900; text-align: center; display: inline-block; margin: 20px auto; box-shadow: 0 10px 25px rgba(255, 109, 0, 0.4); width: 100%; letter-spacing: 1px;}
+        
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 30px 0; }
+        .use-case-card { background: var(--bg-color); border-radius: 20px; padding: 30px 20px; text-align: center; border: 2px solid transparent; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s; position: relative; overflow: hidden; }
+        .use-case-card:hover { border-color: var(--primary-color); transform: translateY(-10px); box-shadow: 0 15px 30px rgba(98, 0, 234, 0.15); }
+        .use-case-icon { font-size: 3.5rem; margin-bottom: 15px; display: block; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1)); }
+        .use-case-title { color: var(--primary-color); font-weight: 900; font-size: 1.2rem; margin-bottom: 10px; }
+        .use-case-card p { font-size: 1.05rem; line-height: 1.5; color: var(--text-color); opacity: 0.9; }
+
+        .btn { padding: 16px 32px; border-radius: 18px; border: none; cursor: pointer; font-weight: 800; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-size: 1.1rem; box-shadow: 0 6px 15px rgba(0,0,0,0.1); background: var(--primary-color); transition: 0.3s; }
+        .btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 20px rgba(0,0,0,0.15); filter: brightness(1.1); }
+        .btn-secondary { background: var(--secondary-color); }
+
+        /* FORMULA BUILDER */
+        .formula-builder { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px; margin: 40px 0; background: var(--bg-color); padding: 40px 20px; border-radius: 25px; border: 3px dashed rgba(98, 0, 234, 0.3); }
+        .f-block { padding: 15px 25px; border-radius: 15px; font-weight: 900; font-size: 1.4rem; color: white; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,0.15); cursor: pointer; user-select: none; }
+        .f-block:active { transform: translateY(8px); box-shadow: none; }
+        .fb-main { background: #0277BD; min-width: 150px; }
+        .fb-conn { background: var(--secondary-color); min-width: 180px; }
+        .fb-subj { background: var(--primary-color); min-width: 150px; border: 3px solid #00E5FF; }
+        .fb-plus { color: var(--text-color); font-size: 2rem; font-weight: 900; box-shadow: none; cursor: default; }
+        
+        .controls-area { display: flex; justify-content: center; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; width: 100%;}
+        .ctrl-btn { background: var(--card-bg); border: 2px solid #ddd; padding: 10px 18px; border-radius: 30px; font-weight: 800; cursor: pointer; color: var(--text-color); font-size: 0.95rem; }
+        .ctrl-btn.active { border-color: var(--primary-color); background: rgba(98, 0, 234, 0.1); color: var(--primary-color); box-shadow: 0 4px 10px rgba(98, 0, 234, 0.15); }
+
+        /* PHRASES */
+        .phrase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; }
+        .phrase-card { background: var(--card-bg); border-left: 8px solid var(--secondary-color); border-radius: 20px; padding: 30px; box-shadow: 0 8px 25px rgba(0,0,0,0.06); transition: 0.3s; display: flex; flex-direction: column; justify-content: space-between;}
+        .phrase-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .phrase-card.exception { border-left-color: var(--red); }
+        .phrase-es { font-weight: 900; font-size: 1.25rem; margin-bottom: 12px; color: var(--text-color); line-height: 1.4; }
+        .phrase-en { font-size: 1.05rem; color: #777; font-style: italic; margin-bottom: 25px; line-height: 1.4; }
+        .highlight-conn { color: var(--secondary-color); text-decoration: underline; }
+        .highlight-subj { color: var(--primary-color); font-weight: 900; border-bottom: 3px solid var(--accent-color); }
+        .phrase-actions { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid rgba(0,0,0,0.05); padding-top: 15px;}
+        .audio-btn { background: var(--bg-color); border: none; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; cursor: pointer; transition: 0.2s; color: var(--text-color); }
+        .audio-btn:hover { background: var(--primary-color); color: white; transform: scale(1.1) rotate(10deg); }
+        .explain-btn { background: rgba(98, 0, 234, 0.1); border: none; color: var(--primary-color); font-weight: 800; cursor: pointer; padding: 10px 20px; border-radius: 15px;}
+        .explain-btn:hover { background: var(--primary-color); color: white; }
+
+        /* PRACTICE */
+        .part-header { font-size: 1.8rem; font-weight: 900; color: var(--primary-color); margin-bottom: 25px; padding-bottom: 10px; border-bottom: 4px solid rgba(98, 0, 234, 0.1); margin-top: 50px;}
+        .action-row { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; flex-wrap: wrap; gap: 15px; }
+        
+        /* QUIZ */
+        .quiz-container { background: var(--bg-color); padding: 30px; border-radius: var(--radius); border: 2px solid rgba(0,0,0,0.02); }
+        .option-btn { width: 100%; padding: 20px; margin-bottom: 15px; text-align: left; background: var(--card-bg); border: 3px solid transparent; border-radius: 15px; cursor: pointer; font-weight: 700; color: var(--text-color); transition: 0.2s; font-size: 1.1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.04);}
+        .option-btn:hover { border-color: var(--primary-color); transform: translateX(8px); box-shadow: 0 8px 15px rgba(98, 0, 234, 0.1); }
+        .option-btn.correct { background: #E8F5E9; border-color: var(--green); color: #1B5E20; }
+        .option-btn.incorrect { background: #FFEBEE; border-color: var(--red); color: #B71C1C; }
+        
+        /* STORIES */
+        .story-container { background: var(--card-bg); padding: 25px 30px; border-radius: var(--radius); margin-bottom: 20px; border-left: 8px solid var(--primary-color); line-height: 1.9; font-size: 1.2rem; box-shadow: 0 6px 15px rgba(0,0,0,0.05); color: var(--text-color); }
+        .story-select { border: 3px solid var(--primary-light); padding: 8px 15px; border-radius: 12px; background: var(--bg-color); font-weight: 900; color: var(--primary-color); font-family: inherit; margin: 0 8px; cursor: pointer; font-size: 1.1rem; outline: none; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .story-select:hover { border-color: var(--primary-color); }
+        body.dark-mode .story-container { background: #2A2A2A; }
+
+        /* SORTER */
+        .sorter-area { display: flex; gap: 25px; flex-wrap: wrap; margin-top: 30px; }
+        .dropzone { flex: 1; min-height: 300px; background: var(--bg-color); border: 4px dashed #B0BEC5; border-radius: 25px; padding: 25px; text-align: center; transition: 0.3s; display: flex; flex-direction: column; gap: 12px; }
+        .dropzone.hovered { background: rgba(98, 0, 234, 0.1); border-color: var(--primary-color); transform: scale(1.02); }
+        .drag-item { background: white; padding: 15px 25px; border-radius: 50px; cursor: grab; box-shadow: 0 6px 12px rgba(0,0,0,0.1); border: 2px solid #E0E0E0; font-weight: 800; font-size: 1.1rem; display: inline-block; margin: 8px; color: var(--primary-color); }
+        .drag-item:active { cursor: grabbing; transform: scale(0.95); }
+        body.dark-mode .drag-item { background: #333; border-color: #444; color: var(--primary-light); }
+
+        /* FLASHCARDS */
+        .flashcard-container { perspective: 1000px; width: 100%; max-width: 600px; height: 380px; margin: 0 auto; cursor: pointer; }
+        .flashcard-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; }
+        .flashcard-container.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 35px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); padding: 40px; }
+        .flashcard-front { background: var(--card-bg); border: 5px solid var(--secondary-color); }
+        .flashcard-back { background: linear-gradient(135deg, var(--primary-color), var(--dark-color)); color: white; transform: rotateY(180deg); border: 5px solid transparent; }
+        .fc-text { font-size: 2.2rem; font-weight: 900; margin-bottom: 20px; line-height: 1.3;}
+        .fc-hint { font-size: 1.1rem; color: #9E9E9E; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;}
+        .flashcard-back .fc-hint { color: rgba(255,255,255,0.9); }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 100; backdrop-filter: blur(8px); }
+        .modal-content { background: var(--card-bg); padding: 40px; border-radius: 30px; max-width: 550px; width: 90%; box-shadow: 0 25px 50px rgba(0,0,0,0.4); }
+        .modal-header { font-weight: 900; color: var(--primary-color); font-size: 1.8rem; border-bottom: 3px solid rgba(0,0,0,0.05); padding-bottom: 15px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-buttons">
+            <button class="header-btn" onclick="toggleLang()"><span data-key="btn_lang">🌐 ES/EN</span></button>
+            <button class="header-btn" onclick="document.body.classList.toggle('dark-mode')"><span data-key="btn_theme">🌓 Tema</span></button>
+        </div>
+        <h1 data-key="app_title">Cláusulas Condicionales</h1>
+        <div class="subtitle" data-key="app_subtitle">Siempre que, a no ser que... (¡Requieren Subjuntivo!)</div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('tab-1')" data-key="tab_concept">Concepto</button>
+            <button class="tab-btn" onclick="switchTab('tab-2')" data-key="tab_formula">Fórmula</button>
+            <button class="tab-btn" onclick="switchTab('tab-3')" data-key="tab_phrases">Frases</button>
+            <button class="tab-btn" onclick="switchTab('tab-4')" data-key="tab_practice">Práctica</button>
+            <button class="tab-btn" onclick="switchTab('tab-5')" data-key="tab_flashcards">Tarjetas</button>
+        </div>
+
+        <div id="tab-1" class="tab-content active">
+            <div class="card">
+                <h2 data-key="c1_title">1. El Precio de la Condición 🤝</h2>
+                
+                <div class="big-badge" data-key="c1_badge">
+                    Conector Especial + SUBJUNTIVO
+                </div>
+                <p style="text-align: center; font-size: 1.2rem; margin-top: 10px;" data-key="c1_desc">Para expresar una condición necesaria para que algo ocurra, usamos conectores específicos. <strong>¡La acción condicionada siempre va en Subjuntivo!</strong></p>
+
+                <div class="grid-3">
+                    <div class="use-case-card">
+                        <span class="use-case-icon">👍</span>
+                        <div class="use-case-title" data-key="uc1_title">La Promesa (As long as)</div>
+                        <p data-key="uc1_desc"><b>siempre que / siempre y cuando</b><br><i>Te presto el coche siempre que <b>vuelvas</b> pronto.</i></p>
+                    </div>
+                    <div class="use-case-card">
+                        <span class="use-case-icon">📝</span>
+                        <div class="use-case-title" data-key="uc2_title">El Contrato (On condition that)</div>
+                        <p data-key="uc2_desc"><b>a condición de que / con tal de que</b><br><i>Trabajo extra con tal de que me <b>paguen</b> más.</i></p>
+                    </div>
+                    <div class="use-case-card" style="border-color: var(--red);">
+                        <span class="use-case-icon">🛑</span>
+                        <div class="use-case-title" style="color: var(--red);" data-key="uc3_title">La Excepción (Unless)</div>
+                        <p data-key="uc3_desc"><b>a no ser que</b><br><i>Iremos a la playa a no ser que <b>llueva</b>.</i></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-2" class="tab-content">
+            <div class="card">
+                <h2 data-key="c2_title">2. La Fórmula Visual 🧪</h2>
+                <p style="font-size: 1.2rem; color: var(--text-color); text-align: center; font-weight: 600;" data-key="c2_desc">
+                    La acción principal (Futuro/Presente) + El Conector + <strong>El verbo en Subjuntivo</strong>.
+                </p>
+                
+                <div class="formula-builder">
+                    <div class="controls-area" id="main-controls"></div>
+                    <div class="controls-area" id="conn-controls"></div>
+                    <div class="controls-area" id="subj-controls"></div>
+
+                    <div style="width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px; margin-top: 20px;">
+                        <div class="f-block fb-main" id="fb-m">Te dejaré el coche</div>
+                        <div class="fb-plus">+</div>
+                        <div class="f-block fb-conn" id="fb-c">siempre y cuando</div>
+                        <div class="fb-plus">+</div>
+                        <div class="f-block fb-subj" id="fb-s">vuelvas antes de las 10</div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="speak(document.getElementById('fb-m').innerText + ' ' + document.getElementById('fb-c').innerText + ' ' + document.getElementById('fb-s').innerText)" style="display:flex; margin: 0 auto;">
+                    🔊 <span data-key="btn_listen">Escuchar Oración Completa</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="tab-3" class="tab-content">
+            <div class="card">
+                <h2 data-key="c3_title">3. Ejemplos Reales (Extraídos) 💬</h2>
+                <div class="phrase-grid" id="phrase-grid"></div>
+            </div>
+        </div>
+
+        <div id="tab-4" class="tab-content">
+            <div class="card">
+                <h2 data-key="c4_title">4. Arena de Práctica ⚔️</h2>
+                
+                <div class="part-header" data-key="c4_quiz">Nivel 1: Selecciona el Subjuntivo (10 Ejercicios)</div>
+                <div class="quiz-container" id="quiz-container"></div>
+                <div class="action-row" style="justify-content: flex-end;">
+                    <button id="btn-next-quiz" class="btn btn-secondary" onclick="nextQuizPage()">Siguientes 5 ➡️</button>
+                </div>
+
+                <div class="part-header" data-key="c4_stories">Nivel 2: Completa la Cláusula (10 Espacios)</div>
+                <div id="stories-container"></div>
+                <div class="action-row">
+                    <button class="btn" onclick="checkStories()"><span data-key="btn_check_stories">✅ Comprobar Historias</span></button>
+                    <button id="btn-next-stories" class="btn btn-secondary" onclick="nextStoryPage()">Siguientes 5 ➡️</button>
+                </div>
+
+                <div class="part-header" data-key="c4_sorter">Nivel 3: ¿Subjuntivo o Indicativo? (20 Elementos)</div>
+                <div style="background: var(--bg-color); padding: 25px; border-radius: 20px; margin-bottom: 25px; border: 2px dashed #ccc;">
+                    <p style="text-align:center; font-weight:bold; color:var(--dark-color); margin-top:0;" data-key="c4_sorter_inst">Lee el inicio de la frase y arrastra el verbo correcto.</p>
+                    <div id="drag-source" style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; min-height: 60px;"></div>
+                </div>
+                <div class="sorter-area">
+                    <div class="dropzone" id="zone-ind" ondragover="allowDrop(event)" ondrop="drop(event, 'ind')">
+                        <h3 style="color: #0277BD; font-size: 1.4rem;" data-key="c4_sort_ind">Frase Normal (Indicativo)</h3>
+                        <p style="color: #777; margin:0;" data-key="c4_sort_ind_sub">Ej: Creo que llueve.</p>
+                    </div>
+                    <div class="dropzone" id="zone-subj" ondragover="allowDrop(event)" ondrop="drop(event, 'subj')">
+                        <h3 style="color: var(--primary-color); font-size: 1.4rem;" data-key="c4_sort_subj">Conector (Subjuntivo)</h3>
+                        <p style="color: #777; margin:0;" data-key="c4_sort_subj_sub">Ej: ...a no ser que llueva.</p>
+                    </div>
+                </div>
+                <div id="drag-feedback" style="text-align:center; font-weight:900; margin-top:20px; font-size:1.5rem;"></div>
+                <div class="action-row">
+                    <button class="btn" onclick="checkDrag()"><span data-key="btn_check_sorter">✅ Comprobar Clasificación</span></button>
+                    <button id="btn-next-sorter" class="btn btn-secondary" onclick="nextSorterPage()">Siguientes 5 ➡️</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-5" class="tab-content">
+            <div class="card">
+                <h2 data-key="c5_title">5. Tarjetas de Conectores 🎴</h2>
+                <div class="flashcard-container" onclick="flipCard(this)" style="margin-top: 30px;">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">
+                            <div class="fc-text" id="fc-front">Front</div>
+                            <div class="fc-hint" data-key="fc_hint">(Toca para girar)</div>
+                        </div>
+                        <div class="flashcard-back">
+                            <div class="fc-text" id="fc-back">Back</div>
+                            <div class="fc-hint" id="fc-explain" style="background: rgba(0,0,0,0.2); padding: 10px 20px; border-radius: 15px; display: inline-block;">Explicación</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: center; gap: 20px; margin-top: 40px;">
+                    <button class="btn btn-secondary" style="width: auto; padding: 15px 30px; border-radius: 50px;" onclick="nextCard(-1)" data-key="btn_prev">⬅️ Anterior</button>
+                    <button class="btn" style="width: auto; padding: 15px 30px; border-radius: 50px;" onclick="nextCard(1)" data-key="btn_next">Siguiente ➡️</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="modal" onclick="if(event.target===this) this.style.display='none'">
+        <div class="modal-content">
+            <div class="modal-header" id="modal-title">Detalle</div>
+            <div id="modal-body" style="font-size: 1.2rem; line-height: 1.7; color: var(--text-color);">Contenido</div>
+            <button class="btn" style="margin-top: 30px; width: 100%;" onclick="document.getElementById('modal').style.display='none'" data-key="modal_close">Cerrar Entendido</button>
+        </div>
+    </div>
+
+    <script>
+        // --- TRANSLATIONS ---
+        const translations = {
+            en: {
+                app_title: "Conditional Clauses",
+                app_subtitle: "Siempre que, a no ser que... (Subjunctive Required!)",
+                btn_lang: "🌐 ES/EN",
+                btn_theme: "🌓 Theme",
+                tab_concept: "Concept",
+                tab_formula: "Formula",
+                tab_phrases: "Phrases",
+                tab_practice: "Practice",
+                tab_flashcards: "Flashcards",
+                c1_title: "1. The Price of the Condition 🤝",
+                c1_badge: "Special Connector + SUBJUNCTIVE",
+                c1_desc: "To express a condition necessary for something else to happen, we use specific expressions. <strong>The conditioned action is always in Subjunctive!</strong>",
+                uc1_title: "The Promise (As long as / Provided that)",
+                uc1_desc: "<b>siempre que / siempre y cuando</b><br><i>I'll lend you the car provided you <b>come back</b> early.</i>",
+                uc2_title: "The Contract (On condition that)",
+                uc2_desc: "<b>a condición de que / con tal de que</b><br><i>I'll work extra provided they <b>pay</b> me more.</i>",
+                uc3_title: "The Exception (Unless)",
+                uc3_desc: "<b>a no ser que</b><br><i>We'll go to the beach unless it <b>rains</b>.</i>",
+                c2_title: "2. The Visual Formula 🧪",
+                c2_desc: "Main action (Future/Present) + The Connector + <strong>The verb in Subjunctive</strong>.",
+                btn_listen: "Hear Full Sentence",
+                c3_title: "3. Real Examples (Extracted) 💬",
+                c4_title: "4. Practice Arena ⚔️",
+                c4_quiz: "Level 1: Select the Subjunctive (10 Exercises)",
+                c4_stories: "Level 2: Complete the Clause (10 Blanks)",
+                c4_sorter: "Level 3: Subjunctive or Indicative? (20 Items)",
+                c4_sorter_inst: "Read the beginning of the sentence and drag the correct verb.",
+                c4_sort_ind: "Normal Phrase (Indicative)",
+                c4_sort_ind_sub: "Ex: Creo que llueve.",
+                c4_sort_subj: "Connector (Subjunctive)",
+                c4_sort_subj_sub: "Ex: ...a no ser que llueva.",
+                c5_title: "5. Connector Flashcards 🎴",
+                fc_hint: "(Tap to flip)",
+                btn_prev: "⬅️ Previous",
+                btn_next: "Next ➡️",
+                btn_check_stories: "✅ Check Stories",
+                btn_check_sorter: "✅ Check Classification",
+                explain_btn: "Explain Structure",
+                modal_close: "Close"
+            },
+            es: {
+                app_title: "Cláusulas Condicionales",
+                app_subtitle: "Siempre que, a no ser que... (¡Requieren Subjuntivo!)",
+                btn_lang: "🌐 ES/EN",
+                btn_theme: "🌓 Tema",
+                tab_concept: "Concepto",
+                tab_formula: "Fórmula",
+                tab_phrases: "Frases",
+                tab_practice: "Práctica",
+                tab_flashcards: "Tarjetas",
+                c1_title: "1. El Precio de la Condición 🤝",
+                c1_badge: "Conector Especial + SUBJUNTIVO",
+                c1_desc: "Para expresar una condición necesaria para que algo ocurra, usamos conectores específicos. <strong>¡La acción condicionada siempre va en Subjuntivo!</strong>",
+                uc1_title: "La Promesa (As long as / Provided that)",
+                uc1_desc: "<b>siempre que / siempre y cuando</b><br><i>Te presto el coche siempre que <b>vuelvas</b> pronto.</i>",
+                uc2_title: "El Contrato (On condition that)",
+                uc2_desc: "<b>a condición de que / con tal de que</b><br><i>Trabajo extra con tal de que me <b>paguen</b> más.</i>",
+                uc3_title: "La Excepción (Unless)",
+                uc3_desc: "<b>a no ser que</b><br><i>Iremos a la playa a no ser que <b>llueva</b>.</i>",
+                c2_title: "2. La Fórmula Visual 🧪",
+                c2_desc: "La acción principal (Futuro/Presente) + El Conector + <strong>El verbo en Subjuntivo</strong>.",
+                btn_listen: "Escuchar Oración Completa",
+                c3_title: "3. Ejemplos Reales (Extraídos) 💬",
+                c4_title: "4. Arena de Práctica ⚔️",
+                c4_quiz: "Nivel 1: Selecciona el Subjuntivo (10 Ejercicios)",
+                c4_stories: "Nivel 2: Completa la Cláusula (10 Espacios)",
+                c4_sorter: "Nivel 3: ¿Subjuntivo o Indicativo? (20 Elementos)",
+                c4_sorter_inst: "Lee el inicio de la frase y arrastra el verbo correcto.",
+                c4_sort_ind: "Frase Normal (Indicativo)",
+                c4_sort_ind_sub: "Ej: Creo que llueve.",
+                c4_sort_subj: "Conector (Subjuntivo)",
+                c4_sort_subj_sub: "Ej: ...a no ser que llueva.",
+                c5_title: "5. Tarjetas de Conectores 🎴",
+                fc_hint: "(Toca para girar)",
+                btn_prev: "⬅️ Anterior",
+                btn_next: "Siguiente ➡️",
+                btn_check_stories: "✅ Comprobar Historias",
+                btn_check_sorter: "✅ Comprobar Clasificación",
+                explain_btn: "Explicar Estructura",
+                modal_close: "Cerrar Entendido"
+            }
+        };
+
+        let currentLang = 'es';
+        let currentPhraseIndex = null;
+
+        let quizPage = 0;
+        let storyPage = 0;
+        let sorterPage = 0;
+        const itemsPerPage = 5;
+
+        function toggleLang() {
+            currentLang = currentLang === 'es' ? 'en' : 'es';
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if(translations[currentLang][key]) {
+                    el.innerHTML = translations[currentLang][key];
+                }
+            });
+            loadPhrases();
+            loadFlashcard();
+            loadQuiz();
+            loadStories();
+            initDrag();
+            
+            const modal = document.getElementById('modal');
+            if (modal.style.display === 'flex' && currentPhraseIndex !== null) {
+                openModal(currentPhraseIndex);
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            let cleanText = text.replace(/<[^>]*>?/gm, ''); // remove html tags
+            const u = new SpeechSynthesisUtterance(cleanText);
+            u.lang = 'es-ES';
+            const voices = window.speechSynthesis.getVoices();
+            const premiumVoice = voices.find(v => (v.name.includes('Google') || v.name.includes('Microsoft')) && v.lang.includes('es')) || voices.find(v => v.lang.includes('es'));
+            if(premiumVoice) u.voice = premiumVoice;
+            u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
+
+        // --- FORMULA BUILDER ---
+        const fMain = ["Te dejaré el coche", "Haremos lo que nos piden", "Iremos a la playa"];
+        const fConn = ["siempre y cuando", "con tal de que", "a no ser que"];
+        const fSubj = ["vuelvas antes de las 10.", "nos dejen en paz.", "llueva."];
+
+        function initBuilder() {
+            const mCont = document.getElementById('main-controls');
+            fMain.forEach((v, i) => {
+                let btn = document.createElement('button');
+                btn.className = 'ctrl-btn' + (i===0 ? ' active' : '');
+                btn.innerText = v;
+                btn.onclick = () => {
+                    document.querySelectorAll('#main-controls .ctrl-btn').forEach(b=>b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('fb-m').innerText = v;
+                };
+                mCont.appendChild(btn);
+            });
+
+            const cCont = document.getElementById('conn-controls');
+            fConn.forEach((c, i) => {
+                let btn = document.createElement('button');
+                btn.className = 'ctrl-btn' + (i===0 ? ' active' : '');
+                btn.innerText = c;
+                btn.onclick = () => {
+                    document.querySelectorAll('#conn-controls .ctrl-btn').forEach(b=>b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('fb-c').innerText = c;
+                };
+                cCont.appendChild(btn);
+            });
+
+            const sCont = document.getElementById('subj-controls');
+            fSubj.forEach((s, i) => {
+                let btn = document.createElement('button');
+                btn.className = 'ctrl-btn' + (i===0 ? ' active' : '');
+                btn.innerText = s;
+                btn.onclick = () => {
+                    document.querySelectorAll('#subj-controls .ctrl-btn').forEach(b=>b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('fb-s').innerText = s;
+                };
+                sCont.appendChild(btn);
+            });
+        }
+
+        // --- PHRASES (De la imagen exacta) ---
+        const phrasesData = [
+            { 
+                es: "Te dejaré el coche <span class='highlight-conn'>siempre que</span> / <span class='highlight-conn'>siempre y cuando</span> <span class='highlight-subj'>vuelvas</span> antes de las diez.", 
+                en: "I'll let you have the car provided (that) / as long as you're back before ten.", 
+                type: "normal", 
+                ex: "Futuro (dejaré) + siempre que + Subjuntivo (volver -> vuelvas)", 
+                ex_en: "Future (dejaré) + siempre que + Subjunctive (volver -> vuelvas)" 
+            },
+            { 
+                es: "En esta empresa se puede ascender rápidamente <span class='highlight-conn'>a condición de que</span> se <span class='highlight-subj'>trabaje</span> duro.", 
+                en: "In this company you can get promoted quickly on condition that you work hard.", 
+                type: "normal", 
+                ex: "Presente (puede) + a condición de que + Subjuntivo impersonal (trabajar -> trabaje)", 
+                ex_en: "Present (puede) + a condición de que + Impersonal Subjunctive (trabajar -> trabaje)" 
+            },
+            { 
+                es: "Haremos lo que nos piden <span class='highlight-conn'>con tal de que</span> nos <span class='highlight-subj'>dejen</span> en paz.", 
+                en: "We'll do what they ask provided (that) they leave us alone.", 
+                type: "normal", 
+                ex: "Futuro (Haremos) + con tal de que + Subjuntivo (dejar -> dejen)", 
+                ex_en: "Future (Haremos) + con tal de que + Subjunctive (dejar -> dejen)" 
+            },
+            { 
+                es: "Iremos a la playa <span class='highlight-conn'>a no ser que</span> <span class='highlight-subj'>llueva</span>.", 
+                en: "We'll go to the beach unless it rains.", 
+                type: "exception", 
+                ex: "Futuro (Iremos) + a no ser que (Unless) + Subjuntivo (llover -> llueva)", 
+                ex_en: "Future (Iremos) + a no ser que (Unless) + Subjunctive (llover -> llueva)" 
+            }
+        ];
+
+        function loadPhrases() {
+            const grid = document.getElementById('phrase-grid');
+            grid.innerHTML = '';
+            phrasesData.forEach((p, index) => {
+                let card = document.createElement('div');
+                card.className = `phrase-card ${p.type}`;
+                card.innerHTML = `
+                    <div>
+                        <div class="phrase-es">${p.es}</div>
+                        <div class="phrase-en">${p.en}</div>
+                    </div>
+                    <div class="phrase-actions">
+                        <button class="audio-btn" onclick="speak('${p.es}')">🔊</button>
+                        <button class="explain-btn" onclick="openModal(${index})">${translations[currentLang].explain_btn}</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(idx) {
+            currentPhraseIndex = idx;
+            const p = phrasesData[idx];
+            const isEs = currentLang === 'es';
+            const cleanEs = p.es.replace(/<[^>]*>?/gm, '');
+            const cleanEn = p.en.replace(/<[^>]*>?/gm, '');
+            const title = isEs ? "Estructura" : "Structure";
+            const bodyHtml = `
+                <div style="background: rgba(98, 0, 234, 0.1); padding: 15px; border-radius: 15px; margin-bottom: 15px;">
+                    <p style="margin:0;"><b>${isEs ? "Oración:" : "Sentence:"}</b><br> ${cleanEs}</p>
+                    <p style="margin:10px 0 0 0; color:#555;"><i>${cleanEn}</i></p>
+                </div>
+                <div style="background: rgba(255, 109, 0, 0.1); padding: 15px; border-radius: 15px;">
+                    <p style="margin:0;"><b>${isEs ? "Análisis:" : "Analysis:"}</b><br> ${isEs ? p.ex : p.ex_en}</p>
+                </div>
+            `;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        // --- DRAG AND DROP (20 ITEMS in Batches of 5) ---
+        const dragItems = [
+            { w: "(Creo que) llueve", t: "ind" }, { w: "(A no ser que) llueva", t: "subj" },
+            { w: "(Sé que) trabajas", t: "ind" }, { w: "(Con tal de que) trabajes", t: "subj" },
+            { w: "(Pienso que) vuelven", t: "ind" }, { w: "(Siempre que) vuelvan", t: "subj" },
+            { w: "(Es verdad que) paga", t: "ind" }, { w: "(A condición de que) pague", t: "subj" },
+            { w: "(Veo que) estudias", t: "ind" }, { w: "(Siempre y cuando) estudies", t: "subj" },
+            { w: "(Afirmo que) vamos", t: "ind" }, { w: "(A no ser que) vayamos", t: "subj" },
+            { w: "(Me parece que) tienen", t: "ind" }, { w: "(Con tal de que) tengan", t: "subj" },
+            { w: "(Es seguro que) hace", t: "ind" }, { w: "(Siempre que) haga", t: "subj" },
+            { w: "(Noto que) dicen", t: "ind" }, { w: "(A condición de que) digan", t: "subj" },
+            { w: "(Creo que) eres", t: "ind" }, { w: "(Siempre y cuando) seas", t: "subj" }
+        ];
+        
+        function initDrag() {
+            const src = document.getElementById('drag-source');
+            src.innerHTML = '';
+            
+            document.getElementById('zone-ind').innerHTML = `<h3 style="color: #0277BD; font-size: 1.4rem;" data-key="c4_sort_ind">${translations[currentLang].c4_sort_ind}</h3><p style="color: #777; margin:0;" data-key="c4_sort_ind_sub">${translations[currentLang].c4_sort_ind_sub}</p>`;
+            document.getElementById('zone-subj').innerHTML = `<h3 style="color: var(--primary-color); font-size: 1.4rem;" data-key="c4_sort_subj">${translations[currentLang].c4_sort_subj}</h3><p style="color: #777; margin:0;" data-key="c4_sort_subj_sub">${translations[currentLang].c4_sort_subj_sub}</p>`;
+            document.getElementById('drag-feedback').innerText = '';
+
+            const start = sorterPage * itemsPerPage;
+            const end = start + itemsPerPage;
+            const batch = dragItems.slice(start, end);
+            
+            batch.sort(() => Math.random() - 0.5).forEach((item, i) => {
+                let div = document.createElement('div');
+                div.className = 'drag-item';
+                div.draggable = true;
+                div.id = 'drag-' + (start + i);
+                div.innerText = item.w;
+                div.dataset.type = item.t;
+                div.ondragstart = (e) => e.dataTransfer.setData('text/plain', e.target.id);
+                src.appendChild(div);
+            });
+
+            const nextBtn = document.getElementById('btn-next-sorter');
+            if (end >= dragItems.length) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                nextBtn.innerText = currentLang === 'es' ? `Siguientes 5 ➡️ (${end}/${dragItems.length})` : `Next 5 ➡️ (${end}/${dragItems.length})`;
+            }
+        }
+        
+        function nextSorterPage() {
+            sorterPage++;
+            initDrag();
+        }
+
+        function allowDrop(e) { e.preventDefault(); e.currentTarget.classList.add('hovered'); }
+        function drop(e, targetType) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('hovered');
+            const id = e.dataTransfer.getData('text/plain');
+            e.currentTarget.appendChild(document.getElementById(id));
+        }
+        document.querySelectorAll('.dropzone').forEach(z => {
+            z.ondragleave = (e) => e.currentTarget.classList.remove('hovered');
+        });
+        
+        function checkDrag() {
+            let correct = 0, total = 0;
+            document.querySelectorAll('#zone-ind .drag-item').forEach(el => { total++; if(el.dataset.type === 'ind') { el.style.border="3px solid var(--green)"; correct++; } else el.style.border="3px solid var(--red)"; });
+            document.querySelectorAll('#zone-subj .drag-item').forEach(el => { total++; if(el.dataset.type === 'subj') { el.style.border="3px solid var(--green)"; correct++; } else el.style.border="3px solid var(--red)"; });
+            const fb = document.getElementById('drag-feedback');
+            fb.innerText = total === 0 ? (currentLang==='es'?"¡Arrastra las fichas primero!":"Drag items first!") : `Puntuación: ${correct}/${total}`;
+            fb.style.color = (correct === total && total > 0) ? "var(--green)" : "var(--red)";
+        }
+
+        // --- QUIZ (10 QUESTIONS) ---
+        const quizData = [
+            { q: "Te prestaré dinero siempre y cuando me lo ___ (devolver) el viernes.", a: "devuelvas", o: ["devuelves", "devuelvas", "devolverás", "devolviste"] },
+            { q: "Saldremos al parque a no ser que ___ (hacer) mucho frío.", a: "haga", o: ["hace", "hará", "haga", "hizo"] },
+            { q: "Firmaré el contrato con tal de que me ___ (dar) vacaciones en agosto.", a: "den", o: ["dan", "darán", "den", "dieron"] },
+            { q: "Puedes usar mi ordenador siempre que no ___ (borrar) mis archivos.", a: "borres", o: ["borras", "borres", "borrarás", "borraste"] },
+            { q: "Te perdono a condición de que no lo ___ (volver) a hacer.", a: "vuelvas", o: ["vuelves", "vuelvas", "volverás", "volviste"] },
+            { q: "Iré a la fiesta siempre y cuando tú ___ (ir) conmigo.", a: "vayas", o: ["vas", "irás", "vayas", "fuiste"] },
+            { q: "Terminaremos el proyecto hoy a no ser que ___ (haber) un problema técnico.", a: "haya", o: ["hay", "habrá", "haya", "hubo"] },
+            { q: "Compraré la casa con tal de que el precio ___ (bajar).", a: "baje", o: ["baja", "bajará", "baje", "bajó"] },
+            { q: "Puedes comer postre siempre que ___ (terminar) las verduras.", a: "termines", o: ["terminas", "terminarás", "termines", "terminaste"] },
+            { q: "Aceptaré el trabajo a condición de que me ___ (pagar) el transporte.", a: "paguen", o: ["pagan", "pagarán", "paguen", "pagaron"] }
+        ];
+        
+        function loadQuiz() {
+            const cont = document.getElementById('quiz-container');
+            cont.innerHTML = '';
+            
+            const start = quizPage * itemsPerPage;
+            const end = start + itemsPerPage;
+            const batch = quizData.slice(start, end);
+
+            batch.forEach((q, i) => {
+                let div = document.createElement('div');
+                div.style.marginBottom = "30px";
+                let opts = [...q.o].sort(() => Math.random() - 0.5);
+                let html = `<p style="font-weight:900; font-size:1.2rem; color:var(--dark-color)">${start + i + 1}. ${q.q}</p>`;
+                opts.forEach(opt => {
+                    html += `<button class="option-btn" onclick="checkQuiz(this, '${opt}', '${q.a}')">${opt}</button>`;
+                });
+                div.innerHTML = html;
+                cont.appendChild(div);
+            });
+
+            const nextBtn = document.getElementById('btn-next-quiz');
+            if (end >= quizData.length) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                nextBtn.innerText = currentLang === 'es' ? `Siguientes 5 ➡️ (${end}/${quizData.length})` : `Next 5 ➡️ (${end}/${quizData.length})`;
+            }
+        }
+
+        function nextQuizPage() {
+            quizPage++;
+            loadQuiz();
+        }
+        
+        function checkQuiz(btn, selected, correct) {
+            const container = btn.parentElement;
+            container.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+            if(selected === correct) {
+                btn.classList.add('correct');
+                speak("¡Correcto!");
+            } else {
+                btn.classList.add('incorrect');
+                container.querySelectorAll('.option-btn').forEach(b => {
+                    if(b.innerText === correct) b.classList.add('correct');
+                });
+            }
+        }
+
+        // --- STORIES (10 ITEMS) ---
+        const storiesData = [
+            { text: "El banco aprobará el préstamo siempre y cuando tú ___ (tener) un buen salario.", ans: "tengas", opts: ["tienes", "tendrás", "tengas", "tenías"] },
+            { text: "Viajaremos a Roma a no ser que los vuelos ___ (ser) muy caros.", ans: "sean", opts: ["son", "serán", "sean", "fueron"] },
+            { text: "Te contaré el secreto con tal de que no se lo ___ (decir) a nadie.", ans: "digas", opts: ["dices", "dirás", "digas", "dijiste"] },
+            { text: "Mi jefe me dará el ascenso a condición de que yo ___ (liderar) el nuevo equipo.", ans: "lidere", opts: ["lidero", "lideraré", "lidere", "lideraba"] },
+            { text: "Podremos jugar al fútbol siempre que no ___ (empezar) a llover.", ans: "empiece", opts: ["empieza", "empezará", "empiece", "empezó"] },
+            { text: "Ayudaré con la mudanza con tal de que tú ___ (conducir) la furgoneta.", ans: "conduzcas", opts: ["conduces", "conducirás", "conduzcas", "condujiste"] },
+            { text: "Llegaremos a tiempo a no ser que ___ (haber) mucho tráfico.", ans: "haya", opts: ["hay", "habrá", "haya", "hubo"] },
+            { text: "Te invito a cenar siempre y cuando tú ___ (elegir) el restaurante.", ans: "elijas", opts: ["eliges", "elegirás", "elijas", "elegiste"] },
+            { text: "El cliente comprará el producto a condición de que nosotros ___ (ofrecer) garantía.", ans: "ofrezcamos", opts: ["ofrecemos", "ofreceremos", "ofrezcamos", "ofrecimos"] },
+            { text: "Te apoyaremos en tu decisión siempre que te ___ (hacer) feliz.", ans: "haga", opts: ["hace", "hará", "haga", "hizo"] }
+        ];
+
+        function loadStories() {
+            const cont = document.getElementById('stories-container');
+            cont.innerHTML = '';
+            
+            const start = storyPage * itemsPerPage;
+            const end = start + itemsPerPage;
+            const batch = storiesData.slice(start, end);
+
+            batch.forEach((s, i) => {
+                const parts = s.text.split('___');
+                let opts = [...s.opts].sort(() => Math.random() - 0.5);
+                let optionsHtml = `<option value="?">?</option>`;
+                opts.forEach(opt => optionsHtml += `<option value="${opt}">${opt}</option>`);
+                
+                let div = document.createElement('div');
+                div.className = "story-container";
+                div.innerHTML = `<strong>${start + i + 1}.</strong> ${parts[0]} <select class="story-select" data-ans="${s.ans}">${optionsHtml}</select> ${parts[1]}`;
+                cont.appendChild(div);
+            });
+
+            const nextBtn = document.getElementById('btn-next-stories');
+            if (end >= storiesData.length) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                nextBtn.innerText = currentLang === 'es' ? `Siguientes 5 ➡️ (${end}/${storiesData.length})` : `Next 5 ➡️ (${end}/${storiesData.length})`;
+            }
+        }
+
+        function nextStoryPage() {
+            storyPage++;
+            loadStories();
+        }
+
+        function checkStories() {
+            let allCorrect = true;
+            document.querySelectorAll('.story-select').forEach(sel => {
+                if(sel.value === '?') {
+                    allCorrect = false;
+                } else if(sel.value === sel.dataset.ans) {
+                    sel.style.borderColor = "var(--green)";
+                    sel.style.color = "var(--green)";
+                } else {
+                    sel.style.borderColor = "var(--red)";
+                    sel.style.color = "var(--red)";
+                    allCorrect = false;
+                }
+            });
+            if(allCorrect) speak("¡Excelente trabajo!");
+        }
+
+        // --- FLASHCARDS ---
+        const flashcardsData = [
+            { es: "siempre que", en: "as long as / provided that", ex: "+ SUBJUNTIVO (La Promesa)" },
+            { es: "siempre y cuando", en: "provided that / as long as", ex: "+ SUBJUNTIVO (La Condición Fuerte)" },
+            { es: "a condición de que", en: "on condition that", ex: "+ SUBJUNTIVO (El Contrato)" },
+            { es: "con tal de que", en: "provided that / as long as", ex: "+ SUBJUNTIVO (El Trato)" },
+            { es: "a no ser que", en: "unless", ex: "+ SUBJUNTIVO (La Excepción)" },
+            { es: "a menos que", en: "unless", ex: "+ SUBJUNTIVO (La Excepción - Sinónimo)" },
+            { es: "siempre que vengas", en: "as long as you come", ex: "siempre que + venir (subj: vengas)" },
+            { es: "a no ser que llueva", en: "unless it rains", ex: "a no ser que + llover (subj: llueva)" },
+            { es: "con tal de que paguen", en: "provided they pay", ex: "con tal de que + pagar (subj: paguen)" },
+            { es: "a condición de que trabaje", en: "on condition that he/she works", ex: "a condición de que + trabajar (subj: trabaje)" }
+        ];
+        
+        let fcIndex = 0;
+        let isFlipped = false;
+        
+        function loadFlashcard() {
+            if(fcIndex >= flashcardsData.length) fcIndex = 0;
+            if(fcIndex < 0) fcIndex = flashcardsData.length - 1;
+            const c = flashcardsData[fcIndex];
+            
+            document.getElementById('fc-front').innerText = currentLang === 'es' ? c.es : c.en;
+            document.getElementById('fc-back').innerText = currentLang === 'es' ? c.en : c.es;
+            document.getElementById('fc-explain').innerText = c.ex;
+            
+            document.querySelector('.flashcard-container').classList.remove('flipped');
+            isFlipped = false;
+        }
+
+        function flipCard(el) {
+            el.classList.toggle('flipped'); 
+            isFlipped = !isFlipped;
+            if(isFlipped && currentLang === 'es') {
+                setTimeout(() => speak(flashcardsData[fcIndex].es), 200);
+            } else if (isFlipped && currentLang === 'en') {
+                setTimeout(() => speak(flashcardsData[fcIndex].es), 200); // Siempre hablar en español al girar a la respuesta
+            }
+        }
+        
+        function nextCard(dir) { 
+            fcIndex += dir; 
+            loadFlashcard(); 
+        }
+
+        // --- INIT ---
+        window.onload = () => {
+            initBuilder();
+            loadPhrases();
+            initDrag();
+            loadQuiz();
+            loadStories();
+            loadFlashcard();
+        };
+    </script>
+</body>
+</html>
